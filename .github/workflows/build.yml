@@ -1,0 +1,44 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Buscar proyecto
+        run: |
+          f=$(find . -name settings.gradle.kts -not -path './.git/*' | head -n1)
+          if [ -z "$f" ]; then
+            echo "::error title=Falta el proyecto::No encontre settings.gradle.kts. Archivos en la raiz: $(ls -A | tr '\n' ' ')"
+            exit 1
+          fi
+          echo "PROJ=$(dirname "$f")" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+      - name: Compilar APK
+        working-directory: ${{ env.PROJ }}
+        run: |
+          set -o pipefail
+          gradle assembleDebug --stacktrace 2>&1 | tee build.log
+      - name: Resumir error
+        if: failure()
+        working-directory: ${{ env.PROJ }}
+        run: |
+          if [ -f build.log ]; then
+            msg=$(grep -m1 -A8 -E "What went wrong|FAILURE:" build.log | tr '\n' ' ' | cut -c1-900)
+            echo "::error title=Error de compilacion::$msg"
+          else
+            echo "::error title=Fallo antes de compilar::Abre el paso en rojo dentro del trabajo build"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GuitarScalesArpeggiosTrainer-apk
+          path: ${{ env.PROJ }}/app/build/outputs/apk/debug/app-debug.apk
