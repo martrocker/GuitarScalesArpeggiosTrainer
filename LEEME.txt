@@ -1,0 +1,8 @@
+Guitar Scales and Arpeggios Trainer - proyecto Android (Kotlin + WebView)
+
+1) Abre esta carpeta con Android Studio (Koala o superior, JDK 17) y espera el Gradle Sync.
+2) Build > Build Bundle(s) / APK(s) > Build APK(s).
+   APK: app/build/outputs/apk/debug/app-debug.apk
+   Por terminal: ./gradlew assembleDebug
+3) La app web está en app/src/main/assets/index.html. Si la editas, vuelve a compilar.
+Al abrir la práctica, Android pedirá permiso de micrófono.
