@@ -20,23 +20,23 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: android-actions/setup-android@v3
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 8.7
       - name: Compilar APK
         working-directory: ${{ env.PROJ }}
         run: |
           set -o pipefail
-          gradle assembleDebug --stacktrace 2>&1 | tee build.log
+          ls -la gradle/wrapper || true
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace 2>&1 | tee build.log
       - name: Resumir error
         if: failure()
         working-directory: ${{ env.PROJ }}
         run: |
           if [ -f build.log ]; then
-            msg=$(grep -m1 -A8 -E "What went wrong|FAILURE:" build.log | tr '\n' ' ' | cut -c1-900)
+            msg=$(grep -m1 -A8 -E "What went wrong|FAILURE:" build.log || tail -n 8 build.log)
+            msg=$(echo "$msg" | tr '\n' ' ' | cut -c1-900)
             echo "::error title=Error de compilacion::$msg"
           else
-            echo "::error title=Fallo antes de compilar::Abre el paso en rojo dentro del trabajo build"
+            echo "::error title=Fallo antes de compilar::Fallo en un paso anterior (Java, Android SDK o busqueda). Abre el paso en rojo dentro del trabajo build"
           fi
       - uses: actions/upload-artifact@v4
         with:
